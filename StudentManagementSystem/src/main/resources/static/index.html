@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudentHub | Student Management</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">S</div>
+            <h2>Student<span>Hub</span></h2>
+        </div>
+
+        <nav>
+            <p class="nav-heading">WORKSPACE</p>
+
+            <a href="#" class="nav-link active">
+                <span>⌂</span>
+                Dashboard
+            </a>
+
+            <a href="#students-section" class="nav-link">
+                <span>♙</span>
+                Students
+                <small id="sidebarCount">0</small>
+            </a>
+        </nav>
+
+        <div class="server-card">
+            <div class="server-icon">✦</div>
+
+            <strong>Spring Boot API</strong>
+
+            <p>Connected to the Student Management backend.</p>
+
+            <div class="server-status">
+                <span></span>
+                Live on port 8080
+            </div>
+        </div>
+
+        <div class="profile">
+            <div class="profile-avatar">AD</div>
+
+            <div>
+                <strong>Administrator</strong>
+                <small>System manager</small>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="label">STUDENT MANAGEMENT SYSTEM</p>
+                <h1>Welcome, Administrator</h1>
+            </div>
+
+            <div class="topbar-buttons">
+                <button class="refresh-button" id="refreshButton" title="Refresh">
+                    ↻
+                </button>
+
+                <button class="primary-button" id="openAddModal">
+                    + Add Student
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div>
+                <span class="hero-label">ACADEMIC OVERVIEW</span>
+
+                <h2>
+                    Everything about your students,
+                    <em>beautifully organised.</em>
+                </h2>
+
+                <p>
+                    Create, view, update and manage student records from one
+                    simple workspace.
+                </p>
+            </div>
+
+            <div class="hero-design">
+                <div class="circle-one"></div>
+                <div class="circle-two"></div>
+                <div class="book">📚</div>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="statistics">
+
+            <article class="stat-card">
+                <div class="stat-icon purple">♙</div>
+
+                <div>
+                    <p>Total Students</p>
+                    <h3 id="totalStudents">0</h3>
+                    <span>Active student records</span>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon blue">◎</div>
+
+                <div>
+                    <p>Total Courses</p>
+                    <h3 id="totalCourses">0</h3>
+                    <span>Unique programmes</span>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon orange">✉</div>
+
+                <div>
+                    <p>Email Coverage</p>
+                    <h3 id="emailCoverage">0%</h3>
+                    <span>Students with email</span>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- Student table -->
+        <section class="student-panel" id="students-section">
+
+            <div class="panel-header">
+
+                <div>
+                    <p class="label">DIRECTORY</p>
+                    <h2>Student Records</h2>
+                </div>
+
+                <div class="table-tools">
+
+                    <div class="search-box">
+                        <span>⌕</span>
+
+                        <input
+                                type="search"
+                                id="searchInput"
+                                placeholder="Search students..."
+                        >
+                    </div>
+
+                    <select id="courseFilter">
+                        <option value="">All Courses</option>
+                    </select>
+
+                </div>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Course</th>
+                        <th>ID</th>
+                        <th class="action-heading">Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody"></tbody>
+                </table>
+
+                <!-- Loading state -->
+                <div class="table-state" id="loadingState">
+                    <div class="loader"></div>
+                    <strong>Loading students...</strong>
+                </div>
+
+                <!-- Empty state -->
+                <div class="table-state hidden" id="emptyState">
+                    <div class="empty-icon">♙</div>
+                    <strong>No students found</strong>
+                    <p id="emptyMessage">Add your first student to begin.</p>
+
+                    <button class="secondary-button" id="emptyAddButton">
+                        Add Student
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="panel-footer">
+                <span id="resultSummary">Loading student records...</span>
+                <span>StudentHub • Spring Boot</span>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- Add/Edit student modal -->
+<div class="modal-background hidden" id="studentModal">
+
+    <div class="modal">
+
+        <button class="close-button" id="closeStudentModal">×</button>
+
+        <div class="modal-title">
+            <div class="modal-icon" id="studentModalIcon">+</div>
+
+            <div>
+                <p class="label" id="studentModalLabel">NEW RECORD</p>
+                <h2 id="studentModalTitle">Add Student</h2>
+            </div>
+        </div>
+
+        <form id="studentForm">
+
+            <input type="hidden" id="studentId">
+
+            <label>
+                Full Name <span>*</span>
+
+                <input
+                        type="text"
+                        id="studentName"
+                        placeholder="Enter student's full name"
+                        required
+                >
+            </label>
+
+            <label>
+                Email Address <span>*</span>
+
+                <input
+                        type="email"
+                        id="studentEmail"
+                        placeholder="student@example.com"
+                        required
+                >
+            </label>
+
+            <label>
+                Course <span>*</span>
+
+                <input
+                        type="text"
+                        id="studentCourse"
+                        placeholder="Enter course name"
+                        required
+                >
+            </label>
+
+            <div class="form-error hidden" id="formError"></div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-button" id="cancelStudent">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-button" id="saveStudent">
+                    Save Student
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal-background hidden" id="deleteModal">
+
+    <div class="modal delete-modal">
+
+        <div class="danger-icon">!</div>
+
+        <h2 id="deleteTitle">Remove this student?</h2>
+
+        <p id="deleteMessage">
+            The student will be hidden from active records.
+        </p>
+
+        <label class="permanent-option">
+            <input type="checkbox" id="permanentDelete">
+
+            <span>
+                <strong>Delete permanently</strong>
+                <small>This cannot be undone</small>
+            </span>
+        </label>
+
+        <div class="modal-actions center">
+            <button class="cancel-button" id="cancelDelete">
+                Cancel
+            </button>
+
+            <button class="delete-button" id="confirmDelete">
+                Soft Delete
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- Notifications -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
